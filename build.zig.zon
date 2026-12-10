@@ -25,8 +25,10 @@
         // This is used to compile some assembly files into object files for x86.
         // Without this, ffmpeg considers the build "crippled".
         .nasm = .{
-            .url = "git+https://github.com/allyourcodebase/nasm.git#d7356eadb2d7771542fe74e8fc0668bd78732b59",
-            .hash = "nasm-3.0.1-B_NnpQpTAAA25UxvqONakXtmj-a78PGe3xfgyDFgetb0",
+            // The build package of https://github.com/allyourcodebase/nasm at its
+            // commit d7356eadb2d7771542fe74e8fc0668bd78732b59, with what Zig master
+            // needs. It moves out once a fork of it builds on Zig master.
+            .path = "deps/nasm",
             .instances = .{
                 // We want an optimized nasm and so we want an optimized zlib too, even when we're building
                 // a debug ffmpeg.
@@ -45,6 +47,7 @@
         "build.zig",
         "build.zig.zon",
         "compat",
+        "deps",
         "libavcodec",
         "libavdevice",
         "libavfilter",
