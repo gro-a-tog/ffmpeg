@@ -66,7 +66,7 @@ pub fn build(b: *std.Build) void {
     lib.root_module.addConfigHeader(avconfig_h);
 
     const common_config = .{
-        .ARCH_AARCH64 = t.cpu.arch.isAARCH64(),
+        .ARCH_AARCH64 = t.cpu.arch.isAarch64(),
         .ARCH_ARM = t.cpu.arch.isArm(),
         .ARCH_IA64 = false,
         .ARCH_LOONGARCH = switch (t.cpu.arch) {
@@ -85,18 +85,18 @@ pub fn build(b: *std.Build) void {
             else => false,
         },
         .ARCH_PARISC = false,
-        .ARCH_PPC = t.cpu.arch.isPowerPC(),
-        .ARCH_PPC64 = t.cpu.arch.isPowerPC64(),
-        .ARCH_RISCV = t.cpu.arch.isRISCV(),
+        .ARCH_PPC = t.cpu.arch.isPowerpc(),
+        .ARCH_PPC64 = t.cpu.arch.isPowerpc64(),
+        .ARCH_RISCV = t.cpu.arch.isRiscv(),
         .ARCH_S390 = t.cpu.arch == .s390x,
-        .ARCH_SPARC = t.cpu.arch.isSPARC(),
+        .ARCH_SPARC = t.cpu.arch.isSparc(),
         .ARCH_SPARC64 = t.cpu.arch == .sparc64,
         .ARCH_TILEGX = false,
         .ARCH_TILEPRO = false,
         .ARCH_WASM = t.cpu.arch.isWasm(),
         .ARCH_X86 = t.cpu.arch.isX86(),
-        .ARCH_X86_32 = have_x86_feat(t, .@"32bit_mode"),
-        .ARCH_X86_64 = have_x86_feat(t, .@"64bit"),
+        .ARCH_X86_32 = t.cpu.arch == .x86,
+        .ARCH_X86_64 = t.cpu.arch == .x86_64,
 
         .HAVE_ARMV5TE = have_arm_feat(t, .has_v5te),
         .HAVE_ARMV6 = have_arm_feat(t, .has_v6),
@@ -3516,7 +3516,7 @@ fn categorizeSources(ally: std.mem.Allocator, target: std.Target, tls: Tls) Cate
         if (std.mem.startsWith(u8, sub_path, "tls_")) {
             if (!std.mem.startsWith(u8, sub_path["tls_".len..], @tagName(tls))) continue;
         } else if (std.mem.startsWith(u8, sub_path, "aarch64/")) {
-            if (!target.cpu.arch.isAARCH64()) continue;
+            if (!target.cpu.arch.isAarch64()) continue;
         } else if (std.mem.startsWith(u8, sub_path, "alpha/")) {
             continue;
         } else if (std.mem.startsWith(u8, sub_path, "arm/")) {
@@ -3544,7 +3544,7 @@ fn categorizeSources(ally: std.mem.Allocator, target: std.Target, tls: Tls) Cate
         } else if (std.mem.startsWith(u8, sub_path, "metal/")) {
             continue;
         } else if (std.mem.startsWith(u8, sub_path, "mips/")) {
-            if (!target.cpu.arch.isMIPS()) continue;
+            if (!target.cpu.arch.isMips()) continue;
         } else if (std.mem.startsWith(u8, sub_path, "neon/")) {
             switch (target.cpu.arch) {
                 .arm, .armeb => {
@@ -3560,13 +3560,13 @@ fn categorizeSources(ally: std.mem.Allocator, target: std.Target, tls: Tls) Cate
         } else if (std.mem.startsWith(u8, sub_path, "opencl/")) {
             continue;
         } else if (std.mem.startsWith(u8, sub_path, "ppc/")) {
-            if (!target.cpu.arch.isPowerPC()) continue;
+            if (!target.cpu.arch.isPowerpc()) continue;
         } else if (std.mem.startsWith(u8, sub_path, "riscv/")) {
-            if (!target.cpu.arch.isRISCV()) continue;
+            if (!target.cpu.arch.isRiscv()) continue;
         } else if (std.mem.startsWith(u8, sub_path, "sh4/")) {
             continue;
         } else if (std.mem.startsWith(u8, sub_path, "sparc/")) {
-            if (!target.cpu.arch.isSPARC()) continue;
+            if (!target.cpu.arch.isSparc()) continue;
         } else if (std.mem.startsWith(u8, sub_path, "x86/")) {
             if (!target.cpu.arch.isX86()) continue;
             // These are handled separately because they are passed through nasm.
@@ -3832,7 +3832,7 @@ fn have_mips_feat(t: std.Target, feat: std.Target.mips.Feature) bool {
 }
 
 fn haveMipsHardFloat(t: std.Target) bool {
-    return t.cpu.arch.isMIPS() and t.abi.float() == .hard;
+    return t.cpu.arch.isMips() and t.abi.float() == .hard;
 }
 
 fn basenameNewExtension(b: *std.Build, path: []const u8, new_extension: []const u8) []const u8 {
