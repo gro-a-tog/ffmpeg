@@ -1,5 +1,6 @@
 const std = @import("std");
 const components = @import("build/components.zig");
+const dav1d = @import("build/dav1d.zig");
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
@@ -14,6 +15,11 @@ pub fn build(b: *std.Build) void {
             "vulkan",
             "Decode H.264, HEVC, AV1 and VP9 on the GPU through Vulkan video (default: on for Linux and Windows)",
         ) orelse (t.os.tag == .linux or is_windows),
+        .dav1d = b.option(
+            bool,
+            "dav1d",
+            "Decode AV1 in software through dav1d, which the build compiles from source (default: on)",
+        ) orelse true,
         .vaapi = b.option(
             bool,
             "vaapi",
@@ -48,6 +54,21 @@ pub fn build(b: *std.Build) void {
     if (features.vulkan) {
         if (b.lazyDependency("vulkan_headers", .{})) |vulkan_headers| {
             lib.root_module.addIncludePath(vulkan_headers.path("include"));
+        }
+    }
+    // The assembler runs on the host and is optimized whatever mode FFmpeg
+    // is built in. FFmpeg and dav1d both put their x86 code through it.
+    const nasm_exe: ?*std.Build.Step.Compile = if (t.cpu.arch.isX86())
+        b.createNamespace().dependency("nasm", .{ .optimize = .fast }).artifact("nasm")
+    else
+        null;
+    if (features.dav1d) {
+        if (b.lazyDependency("dav1d", .{})) |upstream| {
+            lib.root_module.linkLibrary(dav1d.library(b, upstream, .{
+                .target = target,
+                .optimize = optimize,
+                .nasm = nasm_exe,
+            }));
         }
     }
     if (features.vaapi) {
@@ -477,13 +498,7 @@ pub fn build(b: *std.Build) void {
     }
     if (sources.x86asm.len != 0) {
         // For x86 there is one additional complication which is compiling .asm
-        // files into object files with NASM. The assembler runs on the host
-        // and is optimized whatever mode FFmpeg is built in.
-        const nasm_dep = b.createNamespace().dependency("nasm", .{
-            .optimize = .fast,
-        });
-        const nasm_exe = nasm_dep.artifact("nasm");
-
+        // files into object files with NASM.
         const nasm_args = nasmArgs(t);
 
         // The macros of libswscale's x86 code are a header that upstream's
@@ -496,7 +511,7 @@ pub fn build(b: *std.Build) void {
 
         for (sources.x86asm) |input_file| {
             const output_basename = basenameNewExtension(b, input_file, ".o");
-            const nasm_run = b.addRunArtifact(nasm_exe);
+            const nasm_run = b.addRunArtifact(nasm_exe.?);
 
             nasm_run.addArgs(nasm_args);
 

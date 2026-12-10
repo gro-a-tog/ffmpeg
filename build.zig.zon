@@ -30,6 +30,14 @@
             .hash = "N-V-__8AAGluhwIkfWs_S_i5ctSYH58cXuq_SYTNZ0nVUUlN",
             .lazy = true,
         },
+        // The AV1 decoder that FFmpeg decodes through in software, built by
+        // build/dav1d.zig from the sources of its release 1.5.5. Fetched only
+        // when -Ddav1d is on.
+        .dav1d = .{
+            .url = "git+https://code.videolan.org/videolan/dav1d.git#6c7bee685677fd997a431302be4fea8ea4017606",
+            .hash = "N-V-__8AACdEugDYP-nprbUw1sF1Wvj11svEAwMzrOtAGgXi",
+            .lazy = true,
+        },
     },
     .paths = .{
         "COPYING.GPLv2",
