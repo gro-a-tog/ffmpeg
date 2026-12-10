@@ -173,8 +173,6 @@ static const FFCodec * const codec_list[] = {
     &ff_ttml_encoder,
     &ff_webvtt_encoder,
     &ff_xsub_encoder,
-    &ff_libmp3lame_encoder,
-    &ff_libvorbis_encoder,
 #if CONFIG_H263_V4L2M2M_ENCODER
     &ff_h263_v4l2m2m_encoder,
 #endif
@@ -715,7 +713,6 @@ static const FFCodec * const codec_list[] = {
     &ff_vplayer_decoder,
     &ff_webvtt_decoder,
     &ff_xsub_decoder,
-    &ff_libvorbis_decoder,
     &ff_bintext_decoder,
     &ff_xbin_decoder,
     &ff_idf_decoder,

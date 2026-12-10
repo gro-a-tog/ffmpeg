@@ -21,18 +21,6 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     }) else null;
-    const libmp3lame_dep = b.dependency("libmp3lame", .{
-        .target = target,
-        .optimize = optimize,
-    });
-    const libvorbis_dep = b.dependency("libvorbis", .{
-        .target = target,
-        .optimize = optimize,
-    });
-    const libogg_dep = b.dependency("libogg", .{
-        .target = target,
-        .optimize = optimize,
-    });
 
     const omit_frame_pointer = false;
     const pic = true;
@@ -46,9 +34,6 @@ pub fn build(b: *std.Build) void {
     lib.root_module.linkLibrary(libz_dep.artifact("z"));
     if (lazy_mbedtls_dep) |mbedtls_dep| lib.root_module.linkLibrary(mbedtls_dep.artifact("mbedtls"));
     if (lazy_openssl_dep) |openssl_dep| lib.root_module.linkLibrary(openssl_dep.artifact("openssl"));
-    lib.root_module.linkLibrary(libmp3lame_dep.artifact("mp3lame"));
-    lib.root_module.linkLibrary(libvorbis_dep.artifact("vorbis"));
-    lib.root_module.linkLibrary(libogg_dep.artifact("ogg"));
     lib.root_module.addIncludePath(b.path("."));
     if (is_windows) {
         // Upstream configure's mingw EXTRALIBS.
@@ -637,7 +622,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBLC3 = false,
         .CONFIG_LIBLCEVC_DEC = false,
         .CONFIG_LIBMODPLUG = false,
-        .CONFIG_LIBMP3LAME = true,
+        .CONFIG_LIBMP3LAME = false,
         .CONFIG_LIBMYSOFA = false,
         .CONFIG_LIBOAPV = false,
         .CONFIG_LIBOPENCV = false,
@@ -674,7 +659,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBUAVS3D = false,
         .CONFIG_LIBV4L2 = false,
         .CONFIG_LIBVMAF = false,
-        .CONFIG_LIBVORBIS = true,
+        .CONFIG_LIBVORBIS = false,
         .CONFIG_LIBVPX = false,
         .CONFIG_LIBVVENC = false,
         .CONFIG_LIBWEBP = false,
@@ -1568,7 +1553,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBSPEEX_DECODER = false,
         .CONFIG_LIBSVTJPEGXS_DECODER = false,
         .CONFIG_LIBUAVS3D_DECODER = false,
-        .CONFIG_LIBVORBIS_DECODER = true,
+        .CONFIG_LIBVORBIS_DECODER = false,
         .CONFIG_LIBVPX_VP8_DECODER = false,
         .CONFIG_LIBVPX_VP9_DECODER = false,
         .CONFIG_LIBXEVD_DECODER = false,
@@ -1807,7 +1792,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBJXL_ANIM_ENCODER = false,
         .CONFIG_LIBJXL_ENCODER = false,
         .CONFIG_LIBLC3_ENCODER = false,
-        .CONFIG_LIBMP3LAME_ENCODER = true,
+        .CONFIG_LIBMP3LAME_ENCODER = false,
         .CONFIG_LIBOAPV_ENCODER = false,
         .CONFIG_LIBOPENCORE_AMRNB_ENCODER = false,
         .CONFIG_LIBOPENJPEG_ENCODER = false,
@@ -1820,7 +1805,7 @@ pub fn build(b: *std.Build) void {
         .CONFIG_LIBTHEORA_ENCODER = false,
         .CONFIG_LIBTWOLAME_ENCODER = false,
         .CONFIG_LIBVO_AMRWBENC_ENCODER = false,
-        .CONFIG_LIBVORBIS_ENCODER = true,
+        .CONFIG_LIBVORBIS_ENCODER = false,
         .CONFIG_LIBVPX_VP8_ENCODER = false,
         .CONFIG_LIBVPX_VP9_ENCODER = false,
         .CONFIG_LIBVVENC_ENCODER = false,
@@ -4611,7 +4596,7 @@ const all_sources = [_][]const u8{
     //"libavcodec/libkvazaar.c",
     //"libavcodec/liblc3dec.c",
     //"libavcodec/liblc3enc.c",
-    "libavcodec/libmp3lame.c",
+    //"libavcodec/libmp3lame.c",
     //"libavcodec/libmpeghdec.c",
     //"libavcodec/liboapvenc.c",
     //"libavcodec/libopencore-amr.c",
@@ -4634,8 +4619,8 @@ const all_sources = [_][]const u8{
     //"libavcodec/libtwolame.c",
     //"libavcodec/libuavs3d.c",
     //"libavcodec/libvo-amrwbenc.c",
-    "libavcodec/libvorbisdec.c",
-    "libavcodec/libvorbisenc.c",
+    //"libavcodec/libvorbisdec.c",
+    //"libavcodec/libvorbisenc.c",
     //"libavcodec/libvpxdec.c",
     //"libavcodec/libvpxenc.c",
     //"libavcodec/libvvenc.c",
