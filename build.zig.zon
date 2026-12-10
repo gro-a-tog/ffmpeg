@@ -22,6 +22,14 @@
             // needs. It moves out once a fork of it builds on Zig master.
             .path = "deps/nasm",
         },
+        // The headers FFmpeg compiles its Vulkan video decoding against. It
+        // loads the Vulkan loader when it runs, so the headers are all the
+        // build needs. Fetched only when -Dvulkan is on.
+        .vulkan_headers = .{
+            .url = "git+https://github.com/KhronosGroup/Vulkan-Headers?ref=vulkan-sdk-1.4.363.0#6802bb4733b63ed5efd3adb308a6c885ef180ea1",
+            .hash = "N-V-__8AAGluhwIkfWs_S_i5ctSYH58cXuq_SYTNZ0nVUUlN",
+            .lazy = true,
+        },
     },
     .paths = .{
         "COPYING.GPLv2",

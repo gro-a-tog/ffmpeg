@@ -8,7 +8,23 @@ pub fn build(b: *std.Build) void {
     const is_darwin = t.os.tag.isDarwin();
     const is_windows = t.os.tag == .windows;
 
-    const features: Features = .{};
+    const features: Features = .{
+        .vulkan = b.option(
+            bool,
+            "vulkan",
+            "Decode H.264, HEVC, AV1 and VP9 on the GPU through Vulkan video (default: on for Linux and Windows)",
+        ) orelse (t.os.tag == .linux or is_windows),
+        .vaapi = b.option(
+            bool,
+            "vaapi",
+            "Decode through VA-API, which links the system's libva, libva-drm and libdrm (default: off)",
+        ) orelse false,
+        .gpl = b.option(
+            bool,
+            "gpl",
+            "Build the parts of FFmpeg under the GPL, which puts the whole library under it (default: off)",
+        ) orelse false,
+    };
 
     // zlib is configured twice, for FFmpeg here and for the assembler
     // below, and one package configured two ways in one namespace fails
@@ -29,6 +45,16 @@ pub fn build(b: *std.Build) void {
     }) });
     lib.root_module.linkLibrary(libz_dep.artifact("z"));
     lib.root_module.addIncludePath(b.path("."));
+    if (features.vulkan) {
+        if (b.lazyDependency("vulkan_headers", .{})) |vulkan_headers| {
+            lib.root_module.addIncludePath(vulkan_headers.path("include"));
+        }
+    }
+    if (features.vaapi) {
+        for ([_][]const u8{ "libva", "libva-drm", "libdrm" }) |name| {
+            lib.root_module.linkSystemLibrary(name, .{ .use_pkg_config = .force });
+        }
+    }
     if (is_windows) {
         // Upstream configure's mingw EXTRALIBS.
         lib.root_module.linkSystemLibrary("ws2_32", .{});
@@ -382,7 +408,7 @@ pub fn build(b: *std.Build) void {
         .include_guard = "FFMPEG_CONFIG_H",
     }, .{
         .FFMPEG_CONFIGURATION = "",
-        .FFMPEG_LICENSE = "LGPL version 2.1 or later",
+        .FFMPEG_LICENSE = if (features.gpl) "GPL version 2 or later" else "LGPL version 2.1 or later",
         .CONFIG_THIS_YEAR = 2026,
         .FFMPEG_DATADIR = "/dev/null",
         .AVCONV_DATADIR = "/dev/null",
