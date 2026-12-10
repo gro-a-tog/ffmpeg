@@ -1,132 +1,135 @@
-# FFmpeg Packaged for Zig
+# FFmpeg built by Zig
 
-This is a fork of [ffmpeg](https://ffmpeg.org/), packaged for Zig. Unnecessary
-files have been deleted, and the build system has been replaced with
-`build.zig`.
+[FFmpeg](https://ffmpeg.org/) 9.1 with its build system replaced by
+`build.zig`. `zig build` compiles FFmpeg's libraries into one static library
+and installs their headers. The only tool it needs is Zig, and it follows Zig
+master: `build.zig.zon` names the oldest compiler that builds it.
 
-There are no system dependencies; the only thing required to build this package
-is [Zig](https://ziglang.org/download/).
+This repository is the build alone. It holds no Zig bindings. The bindings
+are in `zig-ffmpeg`, which fetches this repository, and a project that wants
+FFmpeg as a C library under something else fetches only this one.
 
-Zig API bindings are also provided via the "av" module. See `doc/examples` for
-API usage examples.
+It is a fork of [allyourcodebase/ffmpeg](https://github.com/allyourcodebase/ffmpeg)
+at its commit `f7020e30bef9bf2c0d63a9d2ffcf7d225a033e48`, which built FFmpeg
+8.1.3.
 
-## Usage
+## What is built
+
+- One static library, `ffmpeg`, that holds libavcodec, libavformat, libavutil,
+  libavfilter, libswscale and libswresample. No shared library.
+- Their public headers, installed beside it, so that `#include
+  <libavformat/avformat.h>` works in whatever links the library.
+- Every demuxer, parser and decoder of FFmpeg that needs no outside library,
+  with the x86 code assembled by NASM, which the build compiles from source.
+  Among them are the ones a chat client meets: Matroska and WebM, MP4 and MOV,
+  Ogg, WAV, FLAC and MP3; H.264, HEVC, VP8, VP9; AAC, Opus, Vorbis, FLAC, MP3
+  and PCM.
+- AV1 in software through [dav1d](https://code.videolan.org/videolan/dav1d)
+  1.5.5, which `build/dav1d.zig` compiles from source with its assembly.
+- H.264, HEVC, AV1 and VP9 decoding on a GPU through Vulkan video. FFmpeg
+  loads the Vulkan loader when it runs, so the build needs only Vulkan's
+  headers, which it fetches.
+
+Not built: the `ffmpeg` and `ffprobe` programs, libavdevice, the
+documentation, FFmpeg's tests, any network protocol that needs a TLS library,
+and the Vulkan encoders, filters and compute-shader decoders, which need a
+shader compiler when they are built.
+
+## Options
+
+| Option | Default | What it does |
+|---|---|---|
+| `-Dvulkan` | on for Linux and Windows | Vulkan video decoding. Off, the build fetches no Vulkan headers. |
+| `-Ddav1d` | on | AV1 in software through dav1d. Off, the build fetches no dav1d, and AV1 decodes only on a GPU. |
+| `-Dvaapi` | off | VA-API decoding. It links the system's `libva`, `libva-drm` and `libdrm`, found with pkg-config. |
+| `-Dgpl` | off | The parts of FFmpeg under the GPL. With it the whole library is under the GPL, version 2 or later. |
+
+`-Dtarget` and `-Doptimize` are Zig's own. The library is compiled without
+the checks of undefined behavior that a debug build of Zig adds to C, since
+FFmpeg is not written to them.
+
+## Use
 
 ```
-zig fetch --save=ffmpeg https://github.com/allyourcodebase/ffmpeg/archive/refs/tags/7.0.1-5.tar.gz
+zig fetch --save=ffmpeg git+https://github.com/gro-a-tog/ffmpeg#COMMIT
 ```
 
 ```zig
 // build.zig
-const ffmpeg_dep = b.dependency("ffmpeg", .{.target = target, .optimize = optimize});
+const ffmpeg = b.dependency("ffmpeg", .{
+    .target = target,
+    .optimize = optimize,
+    // .vulkan = false, .dav1d = false, .vaapi = true, .gpl = true,
+});
+exe.root_module.linkLibrary(ffmpeg.artifact("ffmpeg"));
 ```
 
-Choose one:
+A C file of `exe` then includes FFmpeg's headers, and a Zig file reaches them
+through a translation of the headers it needs.
 
-- Just link ffmpeg:
+`libavutil/hwcontext_vulkan.h` includes Vulkan's headers. A project that
+includes it adds the ones FFmpeg was compiled against, or brings its own:
 
-  ```zig
-  exe.root_module.linkLibrary(ffmpeg_dep.artifact("ffmpeg"));
-  ```
-- Add zig bindings with `@import("ffmpeg")`
-  
-  ```zig
-  exe.root_module.addImport("ffmpeg", ffmpeg_dep.module("av"));
-  ```
+```zig
+exe.root_module.addIncludePath(ffmpeg.namedLazyPath("vulkan_headers"));
+```
 
-## Differences from Upstream
+## Check
 
-* Only a single static library is produced. There is no option to create a
-  dynamic library.
-* The ffmpeg command line tool is not provided. Perhaps this could be added if
-  desired.
-* Documentation, tests, and tools are not provided.
-* This package enables everything supported by the target; it does not expose
-  configuration options to choose the set of supported codecs and formats.
-* The set of external library integrations is fixed.
+```
+zig build test
+```
 
-## External Libraries Included
+This builds `check/versions.c`, a C program that links the library, prints
+the version of each of FFmpeg's libraries beside the one its header states,
+and looks up the demuxers and the decoders that the options of the build
+promise. It fails when a version differs or a part is missing.
 
-* [x] libmp3lame
-* [x] libvorbis
-* [x] libogg
+## What the build fetches
 
-More can be added as desired.
+| Package | From | Why |
+|---|---|---|
+| zlib | `allyourcodebase/zlib` at `4c7c61e452b5086bdf571d06b9efdc77d8124e2a` | FFmpeg's own use of zlib, such as in PNG and in Matroska. |
+| NASM 3.01 | `deps/nasm`, a copy of the build of `allyourcodebase/nasm` at `d7356eadb2d7771542fe74e8fc0668bd78732b59` with one name changed for Zig master; it fetches `nasm-3.01.tar.gz` from nasm.us and another commit of `allyourcodebase/zlib` | Assembles the x86 code of FFmpeg and dav1d. It runs on the machine that builds. |
+| Vulkan headers 1.4.363 | `KhronosGroup/Vulkan-Headers` at `6802bb4733b63ed5efd3adb308a6c885ef180ea1` | Only with `-Dvulkan`. |
+| dav1d 1.5.5 | `code.videolan.org/videolan/dav1d` at `6c7bee685677fd997a431302be4fea8ea4017606` | Only with `-Ddav1d`. |
 
-## Update Process
+## Differences from the base
 
-These are the instructions to update this package when a new FFmpeg version is
-released upstream.
+- FFmpeg 9.1 in place of 8.1.3, on Zig master.
+- The options above. The base built neither Vulkan, dav1d nor VA-API.
+- No Zig bindings: the base's `av.zig`, which declared FFmpeg's structs by
+  hand, is gone.
+- No libmp3lame, libvorbis or libogg. They served encoders and a second
+  Vorbis decoder, FFmpeg decodes MP3 and Vorbis by itself, and their packages
+  do not build on Zig master.
+- No TLS option. The base linked mbedTLS or OpenSSL and listed no protocol
+  that used them.
+- `build/components.zig` and the lists of codecs, formats and filters are
+  generated from what FFmpeg's own `configure` decides, where the base kept
+  them by hand.
 
-1. Merge the new tag into main and resolve all conflicts by replacing the
-   conflicting files with the files from upstream. Three things survive that
-   rule:
-   * Files this package deleted stay deleted, and new files upstream added
-     under `doc/`, `tests/`, `tools/` or any `Makefile` are deleted too.
-   * `README.md` and `.gitignore` are this package's, not ffmpeg's.
-   * The sources under `libavcodec/bsf`, `libavcodec/hevc` and
-     `libavcodec/opus` include their siblings through `libavcodec/`, because
-     the build adds only `-I.`. Taking upstream's copy drops that, so redo it.
+## Moving to another release of FFmpeg
 
-   Finally grep the tree for conflict markers. A rename that git merges
-   without reporting a conflict can still leave them in the file.
-2. `find libavcodec/ libavdevice/ libavfilter/ libavformat libavutil/ libswscale/ libswresample/ -type f -name "*.asm" -o -name "*.c" -o -name "*.S"`
-   * Edit to omit files ending in `_template.c` or `_tablegen.c`
-   * Sort the list
-   * Update the `all_sources` list in `build.zig`.
-3. Inspect the git diff to keep some of the source files commented out like
-   they were before. Some handy filtering rules apply:
-   * `/L` prefix means Linux-only
-   * `/W` prefix means Windows-only
-   * `/U` prefix means every target except Windows
-4. Run `./configure --prefix=$HOME/local/ffmpeg --disable-doc --disable-htmlpages --disable-manpages --disable-podpages --disable-txtpages --disable-programs --enable-libmp3lame --enable-libvorbis --disable-shared --enable-static`
-   against upstream and diff the generated `config.h` file to the one generated
-   by this build script. Apply appropriate changes to `build.zig`.
-   * `config.h`
-   * `config_components.h`
-   * `avconfig.h`
+1. Merge the release's tag, keeping the directories of the libraries and
+   `compat`.
+2. Run `update/configure.sh <FFmpeg source tree> <scratch directory>`. It runs
+   FFmpeg's `configure` with `zig cc` once for each set of options and keeps
+   what each run decided. It needs make, pkg-config, nasm and the headers of
+   Vulkan, dav1d, libva and libdrm on the machine, and builds nothing.
+3. Run `update/sync.py <scratch directory>`. It writes `build/components.zig`,
+   the lists, and `libavutil/ffversion.h`, and says which key of the hand-kept
+   `overrides` in `build.zig` no longer exists.
+4. `zig build test`.
 
-   Run `configure` a second time for Windows, adding `--enable-cross-compile
-   --arch=x86_64 --target-os=mingw32 --cc="zig cc -target x86_64-windows-gnu"`,
-   and diff the two generated `config.h` files against each other: every entry
-   that differs is one `build.zig` has to decide from the target rather than
-   hardcode.
-5. Update these files which are generated by the upstream configure script:
-   * `libavfilter/filter_list.c`
-   * `libavcodec/codec_list.c`
-   * `libavcodec/parser_list.c`
-   * `libavcodec/bsf_list.c`
-   * `libavformat/demuxer_list.c`
-   * `libavformat/muxer_list.c`
-   * `libavdevice/indev_list.c`
-   * `libavdevice/outdev_list.c`
-   * `libavformat/protocol_list.c`, whose `ff_unix_protocol` entry is wrapped
-     in `#if CONFIG_UNIX_PROTOCOL` so the list also builds for Windows
-6. Update the `headers` list in `build.zig` based on what files are present in
-   `$HOME/local/ffmpeg/include`.
+`configure` decides for x86_64 Linux. `build.zig` sets what depends on the
+target by hand, in `overrides`, and ties each SIMD extension to the CPU the
+build targets, as the base did: a build for a baseline x86_64 leaves out the
+code for AVX2, where FFmpeg's own build would compile it and choose when it
+runs. Build with `-Dcpu` set to the CPU the program will run on.
 
 ## License
 
-This package copies code from upstream ffmpeg project and therefore also copies
-the original license files, unedited. All the Zig code added on top of this
-(i.e. build.zig and av.zig) is MIT licensed:
-
-Copyright (c) contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+FFmpeg's, in `LICENSE.md`: the LGPL, version 2.1 or later, for a build without
+`-Dgpl`. dav1d is under the BSD 2-clause license, zlib under the zlib license,
+and NASM, which is not linked, under the BSD 2-clause license.

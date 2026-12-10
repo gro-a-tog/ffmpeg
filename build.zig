@@ -48,6 +48,11 @@ pub fn build(b: *std.Build) void {
         .link_libc = true,
         .omit_frame_pointer = omit_frame_pointer,
         .pic = pic,
+        // A debug build of Zig compiles C with checks of undefined
+        // behavior, and FFmpeg is not written to them: libswscale stores
+        // four bytes at a time into a picture whose rows the caller may
+        // start at any address, which the check of alignment traps.
+        .sanitize_c = .off,
     }) });
     lib.root_module.linkLibrary(libz_dep.artifact("z"));
     lib.root_module.addIncludePath(b.path("."));
