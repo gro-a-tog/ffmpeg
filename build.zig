@@ -83,10 +83,10 @@ pub fn build(b: *std.Build) void {
         .ARCH_X86_32 = t.cpu.arch == .x86,
         .ARCH_X86_64 = t.cpu.arch == .x86_64,
 
-        .HAVE_ARMV5TE = have_arm_feat(t, .has_v5te),
-        .HAVE_ARMV6 = have_arm_feat(t, .has_v6),
-        .HAVE_ARMV6T2 = have_arm_feat(t, .has_v6t2),
-        .HAVE_ARMV8 = have_arm_feat(t, .has_v8) or have_aarch64_feat(t, .v8a),
+        .HAVE_ARMV5TE = have_arm_feat(t, .v5te),
+        .HAVE_ARMV6 = have_arm_feat(t, .v6),
+        .HAVE_ARMV6T2 = have_arm_feat(t, .v6t2),
+        .HAVE_ARMV8 = have_arm_feat(t, .v8) or have_aarch64_feat(t, .aclass),
         .HAVE_ARM_CRC = have_arm_feat(t, .crc) or have_aarch64_feat(t, .crc),
         .HAVE_DOTPROD = have_arm_feat(t, .dotprod) or have_aarch64_feat(t, .dotprod),
         .HAVE_I8MM = have_arm_feat(t, .i8mm) or have_aarch64_feat(t, .i8mm),
@@ -133,7 +133,7 @@ pub fn build(b: *std.Build) void {
         .HAVE_I686 = have_x86_feat(t, .cmov) and
             have_x86_feat(t, .cx8) and
             have_x86_feat(t, .vzeroupper) and
-            have_x86_feat(t, .x87),
+            have_x86_feat(t, .@"387"),
         .HAVE_MIPSFPU = haveMipsHardFloat(t),
         .HAVE_MIPS32R2 = have_mips_feat(t, .mips32r2),
         .HAVE_MIPS32R5 = have_mips_feat(t, .mips32r5),
@@ -149,10 +149,10 @@ pub fn build(b: *std.Build) void {
         .HAVE_LSX = false,
         .HAVE_LASX = false,
 
-        .HAVE_ARMV5TE_EXTERNAL = have_arm_feat(t, .has_v5te),
-        .HAVE_ARMV6_EXTERNAL = have_arm_feat(t, .has_v6),
-        .HAVE_ARMV6T2_EXTERNAL = have_arm_feat(t, .has_v6t2),
-        .HAVE_ARMV8_EXTERNAL = have_arm_feat(t, .has_v8) or have_aarch64_feat(t, .v8a),
+        .HAVE_ARMV5TE_EXTERNAL = have_arm_feat(t, .v5te),
+        .HAVE_ARMV6_EXTERNAL = have_arm_feat(t, .v6),
+        .HAVE_ARMV6T2_EXTERNAL = have_arm_feat(t, .v6t2),
+        .HAVE_ARMV8_EXTERNAL = have_arm_feat(t, .v8) or have_aarch64_feat(t, .aclass),
         .HAVE_ARM_CRC_EXTERNAL = have_arm_feat(t, .crc) or have_aarch64_feat(t, .crc),
         .HAVE_DOTPROD_EXTERNAL = have_arm_feat(t, .dotprod) or have_aarch64_feat(t, .dotprod),
         .HAVE_I8MM_EXTERNAL = have_arm_feat(t, .i8mm) or have_aarch64_feat(t, .i8mm),
@@ -199,7 +199,7 @@ pub fn build(b: *std.Build) void {
         .HAVE_I686_EXTERNAL = have_x86_feat(t, .cmov) and
             have_x86_feat(t, .cx8) and
             have_x86_feat(t, .vzeroupper) and
-            have_x86_feat(t, .x87),
+            have_x86_feat(t, .@"387"),
         .HAVE_MIPSFPU_EXTERNAL = haveMipsHardFloat(t),
         .HAVE_MIPS32R2_EXTERNAL = have_mips_feat(t, .mips32r2),
         .HAVE_MIPS32R5_EXTERNAL = have_mips_feat(t, .mips32r5),
@@ -215,10 +215,10 @@ pub fn build(b: *std.Build) void {
         .HAVE_LSX_EXTERNAL = false,
         .HAVE_LASX_EXTERNAL = false,
 
-        .HAVE_ARMV5TE_INLINE = have_arm_feat(t, .has_v5te),
-        .HAVE_ARMV6_INLINE = have_arm_feat(t, .has_v6),
-        .HAVE_ARMV6T2_INLINE = have_arm_feat(t, .has_v6t2),
-        .HAVE_ARMV8_INLINE = have_arm_feat(t, .has_v8) or have_aarch64_feat(t, .v8a),
+        .HAVE_ARMV5TE_INLINE = have_arm_feat(t, .v5te),
+        .HAVE_ARMV6_INLINE = have_arm_feat(t, .v6),
+        .HAVE_ARMV6T2_INLINE = have_arm_feat(t, .v6t2),
+        .HAVE_ARMV8_INLINE = have_arm_feat(t, .v8) or have_aarch64_feat(t, .aclass),
         .HAVE_ARM_CRC_INLINE = have_arm_feat(t, .crc) or have_aarch64_feat(t, .crc),
         .HAVE_DOTPROD_INLINE = have_arm_feat(t, .dotprod) or have_aarch64_feat(t, .dotprod),
         .HAVE_I8MM_INLINE = have_arm_feat(t, .i8mm) or have_aarch64_feat(t, .i8mm),
@@ -265,7 +265,7 @@ pub fn build(b: *std.Build) void {
         .HAVE_I686_INLINE = have_x86_feat(t, .cmov) and
             have_x86_feat(t, .cx8) and
             have_x86_feat(t, .vzeroupper) and
-            have_x86_feat(t, .x87),
+            have_x86_feat(t, .@"387"),
         .HAVE_MIPSFPU_INLINE = haveMipsHardFloat(t),
         .HAVE_MIPS32R2_INLINE = have_mips_feat(t, .mips32r2),
         .HAVE_MIPS32R5_INLINE = have_mips_feat(t, .mips32r5),
@@ -3817,7 +3817,7 @@ fn have_mips_feat(t: std.Target, feat: std.Target.mips.Feature) bool {
 }
 
 fn haveMipsHardFloat(t: std.Target) bool {
-    return t.cpu.arch.isMips() and t.abi.float() == .hard;
+    return t.cpu.arch.isMips() and t.abi.float() != .soft;
 }
 
 fn basenameNewExtension(b: *std.Build, path: []const u8, new_extension: []const u8) []const u8 {
