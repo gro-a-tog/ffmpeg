@@ -215,6 +215,11 @@ def write_lists(cfg, component_keys, overridden):
                 out.append(line)
             else:
                 out += ["#if %s\n" % key, line, "#endif\n"]
+        if any(line.startswith("#if ") for line in out):
+            # The file that includes a list does not always include the
+            # header that the conditions read, and an undefined name in a
+            # condition counts as zero without a word.
+            out.insert(0, '#include "config_components.h"\n')
         open(os.path.join(root, path), "w").write("".join(out))
 
 

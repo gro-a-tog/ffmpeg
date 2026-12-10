@@ -1,3 +1,4 @@
+#include "config_components.h"
 static const FFCodecParser * const parser_list[] = {
     &ff_aac_parser,
     &ff_aac_latm_parser,

@@ -1,3 +1,4 @@
+#include "config_components.h"
 static const FFBitStreamFilter * const bitstream_filters[] = {
     &ff_aac_adtstoasc_bsf,
 #if CONFIG_AHX_TO_MP2_BSF

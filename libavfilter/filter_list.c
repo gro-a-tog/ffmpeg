@@ -1,3 +1,4 @@
+#include "config_components.h"
 static const FFFilter * const filter_list[] = {
     &ff_af_aap,
     &ff_af_abench,

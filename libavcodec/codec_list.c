@@ -1,3 +1,4 @@
+#include "config_components.h"
 static const FFCodec * const codec_list[] = {
     &ff_a64multi_encoder,
     &ff_a64multi5_encoder,
