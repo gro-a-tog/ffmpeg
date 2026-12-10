@@ -111,8 +111,10 @@ promise. It fails when a version differs or a part is missing.
 
 ## Moving to another release of FFmpeg
 
-1. Merge the release's tag, keeping the directories of the libraries and
-   `compat`.
+1. Replace the directories of the libraries and `compat` with the release's,
+   from its tarball or a checkout of its tag, in one commit that names the
+   tag and its commit. This repository holds none of FFmpeg's history, so
+   there is no tag here to merge.
 2. Run `update/configure.sh <FFmpeg source tree> <scratch directory>`. It runs
    FFmpeg's `configure` with `zig cc` once for each set of options and keeps
    what each run decided. It needs make, pkg-config, nasm and the headers of
