@@ -42,18 +42,21 @@ pub fn build(b: *std.Build) void {
 
     const omit_frame_pointer = false;
     const pic = true;
-    const lib = b.addLibrary(.{ .name = "ffmpeg", .root_module = b.createModule(.{
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-        .omit_frame_pointer = omit_frame_pointer,
-        .pic = pic,
-        // A debug build of Zig compiles C with checks of undefined
-        // behavior, and FFmpeg is not written to them: libswscale stores
-        // four bytes at a time into a picture whose rows the caller may
-        // start at any address, which the check of alignment traps.
-        .sanitize_c = .off,
-    }) });
+    const lib = b.addLibrary(.{
+        .name = "ffmpeg",
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .omit_frame_pointer = omit_frame_pointer,
+            .pic = pic,
+            // A debug build of Zig compiles C with checks of undefined
+            // behavior, and FFmpeg is not written to them: libswscale stores
+            // four bytes at a time into a picture whose rows the caller may
+            // start at any address, which the check of alignment traps.
+            .sanitize_c = .off,
+        }),
+    });
     lib.root_module.linkLibrary(libz_dep.artifact("z"));
     lib.root_module.addIncludePath(b.path("."));
     if (features.vulkan) {
@@ -539,6 +542,32 @@ pub fn build(b: *std.Build) void {
 
             nasm_run.addFileArg2(b.path(input_file), .{});
         }
+    }
+
+    if (t.cpu.arch == .aarch64 and have_aarch64_feat(t, .neon)) {
+        // libswscale writes the NEON code of its conversions with a program
+        // that upstream's makefile builds for the host and runs.
+        const generator = b.addExecutable(.{
+            .name = "ops_static",
+            .root_module = b.createModule(.{
+                .target = b.graph.host,
+                .optimize = .fast,
+                .link_libc = true,
+                .sanitize_c = .off,
+            }),
+        });
+        generator.root_module.addCSourceFiles(.{
+            .files = &.{"libswscale/aarch64/ops_static.c"},
+            .flags = ffmpeg_cflags,
+        });
+        generator.root_module.addIncludePath(b.path("."));
+        generator.root_module.addConfigHeader(config_h);
+        const generated = b.addRunArtifact(generator).captureStdOut(.{ .basename = "ops_neon.gen.S" });
+        lib.root_module.addCSourceFile(.{
+            .file = generated,
+            .flags = ffmpeg_cflags,
+            .language = .assembly_with_preprocessor,
+        });
     }
 
     b.installArtifact(lib);

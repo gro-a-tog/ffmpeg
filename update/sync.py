@@ -46,7 +46,12 @@ never_keys |= {
     "HAVE_XMLLINT",
     "CONFIG_ICONV",
 }
-never_sources = re.compile(r"libswscale/vulkan/")
+never_sources = re.compile(
+    r"libswscale/vulkan/"
+    # What libswscale's aarch64 code includes as text, and the program that
+    # writes its NEON code, which build.zig builds for the host.
+    r"|libswscale/aarch64/(ops_asmgen|ops_entries|ops_impl_conv|ops_static|rasm|rasm_print)\.c$"
+)
 
 # Sources that make builds on Linux and that another system cannot build.
 os_of = [
@@ -165,6 +170,8 @@ def sources(cfg):
         if not any(d in parts[1:-1] for d in other_arch_dirs):
             continue
         if not re.search(r"\.(c|S)$", path) or re.search(r"_(template|tablegen)\.c$", path):
+            continue
+        if never_sources.search(path):
             continue
         out[path] = ("always", "any")
     for path in out:
