@@ -54,6 +54,10 @@ pub fn build(b: *std.Build) void {
     if (features.vulkan) {
         if (b.lazyDependency("vulkan_headers", .{})) |vulkan_headers| {
             lib.root_module.addIncludePath(vulkan_headers.path("include"));
+            // FFmpeg's libavutil/hwcontext_vulkan.h includes Vulkan's
+            // headers. A project that includes it takes them from here, or
+            // brings its own.
+            b.addNamedLazyPath("vulkan_headers", vulkan_headers.path("include"));
         }
     }
     // The assembler runs on the host and is optimized whatever mode FFmpeg
@@ -536,18 +540,31 @@ pub fn build(b: *std.Build) void {
     lib.installConfigHeader(avconfig_h);
     for (components.headers) |h| lib.installHeader(b.path(h), h);
 
-    const show_metadata_c = b.addExecutable(.{
-        .name = "show_metadata_c",
+    // The check of the build: a C program that links the libraries, prints
+    // their versions and looks up what a build with these options must have.
+    const versions = b.addExecutable(.{
+        .name = "versions",
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
+            .link_libc = true,
         }),
     });
-    show_metadata_c.root_module.addCSourceFiles(.{
-        .files = &.{"doc/examples/show_metadata.c"},
+    versions.root_module.addCSourceFiles(.{ .files = &.{"check/versions.c"} });
+    versions.root_module.linkLibrary(lib);
+    const run_versions = b.addRunArtifact(versions);
+    run_versions.addArgs(&.{
+        "demuxer=matroska", "demuxer=mov",       "demuxer=ogg",
+        "demuxer=wav",      "demuxer=flac",      "demuxer=mp3",
+        "decoder=h264",     "decoder=hevc",      "decoder=vp8",
+        "decoder=vp9",      "decoder=av1",       "decoder=aac",
+        "decoder=opus",     "decoder=vorbis",    "decoder=flac",
+        "decoder=mp3",      "decoder=pcm_s16le",
     });
-    show_metadata_c.root_module.linkLibrary(lib);
-    b.installArtifact(show_metadata_c);
+    if (features.dav1d) run_versions.addArg("decoder=libdav1d");
+    if (features.vulkan) run_versions.addArgs(&.{ "vulkan=h264", "vulkan=hevc", "vulkan=av1", "vulkan=vp9" });
+    const test_step = b.step("test", "Link the libraries into a program that prints their versions");
+    test_step.dependOn(&run_versions.step);
 }
 
 /// The parts of the build that an option turns on. build/components.zig
