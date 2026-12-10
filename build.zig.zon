@@ -29,11 +29,6 @@
             // commit d7356eadb2d7771542fe74e8fc0668bd78732b59, with what Zig master
             // needs. It moves out once a fork of it builds on Zig master.
             .path = "deps/nasm",
-            .instances = .{
-                // We want an optimized nasm and so we want an optimized zlib too, even when we're building
-                // a debug ffmpeg.
-                "zlib",
-            },
         },
     },
     .paths = .{

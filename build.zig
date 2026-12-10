@@ -9,7 +9,10 @@ pub fn build(b: *std.Build) void {
 
     const tls = b.option(Tls, "tls", "Enable tls support using the specified library") orelse .disabled;
 
-    const libz_dep = b.dependency("libz", .{
+    // zlib is configured twice, for FFmpeg here and for the assembler
+    // below, and one package configured two ways in one namespace fails
+    // the configuration, so each takes a namespace of its own.
+    const libz_dep = b.createNamespace().dependency("libz", .{
         .target = target,
         .optimize = optimize,
     });
@@ -3286,8 +3289,10 @@ pub fn build(b: *std.Build) void {
         .x86_64, .x86 => {
             // For x86 there is one additional complication which is compiling .asm
             // files into object files with NASM.
-            const nasm_dep = b.dependency("nasm", .{
-                .optimize = .ReleaseFast,
+            // The assembler runs on the host and is optimized whatever
+            // mode FFmpeg is built in.
+            const nasm_dep = b.createNamespace().dependency("nasm", .{
+                .optimize = .fast,
             });
             const nasm_exe = nasm_dep.artifact("nasm");
 
