@@ -3,6 +3,9 @@ static const FFCodecParser * const parser_list[] = {
     &ff_aac_latm_parser,
     &ff_ac3_parser,
     &ff_adx_parser,
+#if CONFIG_AHX_PARSER
+    &ff_ahx_parser,
+#endif
     &ff_amr_parser,
     &ff_apv_parser,
     &ff_av1_parser,
@@ -53,6 +56,7 @@ static const FFCodecParser * const parser_list[] = {
     &ff_prores_raw_parser,
     &ff_qoi_parser,
     &ff_rv34_parser,
+    &ff_rw2_parser,
     &ff_sbc_parser,
     &ff_sipr_parser,
     &ff_tak_parser,

@@ -154,10 +154,16 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_bilateral,
     &ff_vf_bitplanenoise,
     &ff_vf_blackdetect,
+#if CONFIG_BLACKFRAME_FILTER
+    &ff_vf_blackframe,
+#endif
     &ff_vf_blend,
     &ff_vf_blockdetect,
     &ff_vf_blurdetect,
     &ff_vf_bm3d,
+#if CONFIG_BOXBLUR_FILTER
+    &ff_vf_boxblur,
+#endif
     &ff_vf_bwdif,
     &ff_vf_cas,
     &ff_vf_ccrepack,
@@ -177,13 +183,22 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_colorhold,
     &ff_vf_colorlevels,
     &ff_vf_colormap,
+#if CONFIG_COLORMATRIX_FILTER
+    &ff_vf_colormatrix,
+#endif
     &ff_vf_colorspace,
     &ff_vf_colortemperature,
     &ff_vf_convolution,
     &ff_vf_convolve,
     &ff_vf_copy,
     &ff_vf_corr,
+#if CONFIG_COVER_RECT_FILTER
+    &ff_vf_cover_rect,
+#endif
     &ff_vf_crop,
+#if CONFIG_CROPDETECT_FILTER
+    &ff_vf_cropdetect,
+#endif
     &ff_vf_cue,
     &ff_vf_curves,
     &ff_vf_datascope,
@@ -196,7 +211,16 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_dedot,
     &ff_vf_deflate,
     &ff_vf_deflicker,
+#if CONFIG_DEINTERLACE_VAAPI_FILTER
+    &ff_vf_deinterlace_vaapi,
+#endif
     &ff_vf_dejudder,
+#if CONFIG_DELOGO_FILTER
+    &ff_vf_delogo,
+#endif
+#if CONFIG_DENOISE_VAAPI_FILTER
+    &ff_vf_denoise_vaapi,
+#endif
     &ff_vf_deshake,
     &ff_vf_despill,
     &ff_vf_detelecine,
@@ -210,6 +234,9 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_elbg,
     &ff_vf_entropy,
     &ff_vf_epx,
+#if CONFIG_EQ_FILTER
+    &ff_vf_eq,
+#endif
     &ff_vf_erosion,
     &ff_vf_estdif,
     &ff_vf_exposure,
@@ -223,6 +250,9 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_fieldmatch,
     &ff_vf_fieldorder,
     &ff_vf_fillborders,
+#if CONFIG_FIND_RECT_FILTER
+    &ff_vf_find_rect,
+#endif
     &ff_vf_floodfill,
     &ff_vf_format,
     &ff_vf_fps,
@@ -231,7 +261,11 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_framestep,
     &ff_vf_freezedetect,
     &ff_vf_freezeframes,
+#if CONFIG_FSPP_FILTER
+    &ff_vf_fspp,
+#endif
     &ff_vf_fsync,
+    &ff_vf_gainmap,
     &ff_vf_gblur,
     &ff_vf_geq,
     &ff_vf_gradfun,
@@ -241,7 +275,13 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_guided,
     &ff_vf_haldclut,
     &ff_vf_hflip,
+#if CONFIG_HISTEQ_FILTER
+    &ff_vf_histeq,
+#endif
     &ff_vf_histogram,
+#if CONFIG_HQDN3D_FILTER
+    &ff_vf_hqdn3d,
+#endif
     &ff_vf_hqx,
     &ff_vf_hstack,
     &ff_vf_hsvhold,
@@ -256,10 +296,17 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_idet,
     &ff_vf_il,
     &ff_vf_inflate,
+#if CONFIG_INTERLACE_FILTER
+    &ff_vf_interlace,
+#endif
     &ff_vf_interleave,
+#if CONFIG_KERNDEINT_FILTER
+    &ff_vf_kerndeint,
+#endif
     &ff_vf_kirsch,
     &ff_vf_lagfun,
     &ff_vf_latency,
+    &ff_vf_latticepal,
     &ff_vf_lenscorrection,
     &ff_vf_limitdiff,
     &ff_vf_limiter,
@@ -277,6 +324,9 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_maskedmin,
     &ff_vf_maskedthreshold,
     &ff_vf_maskfun,
+#if CONFIG_MCDEINT_FILTER
+    &ff_vf_mcdeint,
+#endif
     &ff_vf_median,
     &ff_vf_mergeplanes,
     &ff_vf_mestimate,
@@ -286,29 +336,56 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_mix,
     &ff_vf_monochrome,
     &ff_vf_morpho,
+#if CONFIG_MPDECIMATE_FILTER
+    &ff_vf_mpdecimate,
+#endif
     &ff_vf_msad,
     &ff_vf_multiply,
     &ff_vf_negate,
     &ff_vf_nlmeans,
+#if CONFIG_NNEDI_FILTER
+    &ff_vf_nnedi,
+#endif
     &ff_vf_noformat,
     &ff_vf_noise,
     &ff_vf_normalize,
     &ff_vf_null,
     &ff_vf_oscilloscope,
     &ff_vf_overlay,
+#if CONFIG_OVERLAY_VAAPI_FILTER
+    &ff_vf_overlay_vaapi,
+#endif
+#if CONFIG_OWDENOISE_FILTER
+    &ff_vf_owdenoise,
+#endif
     &ff_vf_pad,
     &ff_vf_palettegen,
     &ff_vf_paletteuse,
     &ff_vf_perms,
+#if CONFIG_PERSPECTIVE_FILTER
+    &ff_vf_perspective,
+#endif
+#if CONFIG_PHASE_FILTER
+    &ff_vf_phase,
+#endif
     &ff_vf_photosensitivity,
     &ff_vf_pixdesctest,
     &ff_vf_pixelize,
     &ff_vf_pixscope,
+#if CONFIG_PP7_FILTER
+    &ff_vf_pp7,
+#endif
     &ff_vf_premultiply,
     &ff_vf_premultiply_dynamic,
     &ff_vf_prewitt,
+#if CONFIG_PROCAMP_VAAPI_FILTER
+    &ff_vf_procamp_vaapi,
+#endif
     &ff_vf_pseudocolor,
     &ff_vf_psnr,
+#if CONFIG_PULLUP_FILTER
+    &ff_vf_pullup,
+#endif
     &ff_vf_qp,
     &ff_vf_random,
     &ff_vf_readeia608,
@@ -317,11 +394,20 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_remap,
     &ff_vf_removegrain,
     &ff_vf_removelogo,
+#if CONFIG_REPEATFIELDS_FILTER
+    &ff_vf_repeatfields,
+#endif
     &ff_vf_reverse,
     &ff_vf_rgbashift,
     &ff_vf_roberts,
     &ff_vf_rotate,
+#if CONFIG_SAB_FILTER
+    &ff_vf_sab,
+#endif
     &ff_vf_scale,
+#if CONFIG_SCALE_VAAPI_FILTER
+    &ff_vf_scale_vaapi,
+#endif
     &ff_vf_scale2ref,
     &ff_vf_scdet,
     &ff_vf_scharr,
@@ -338,6 +424,9 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_setrange,
     &ff_vf_setsar,
     &ff_vf_settb,
+#if CONFIG_SHARPNESS_VAAPI_FILTER
+    &ff_vf_sharpness_vaapi,
+#endif
     &ff_vf_shear,
     &ff_vf_showinfo,
     &ff_vf_showpalette,
@@ -346,12 +435,27 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_shuffleplanes,
     &ff_vf_sidedata,
     &ff_vf_signalstats,
+#if CONFIG_SIGNATURE_FILTER
+    &ff_vf_signature,
+#endif
     &ff_vf_siti,
+#if CONFIG_SMARTBLUR_FILTER
+    &ff_vf_smartblur,
+#endif
     &ff_vf_sobel,
     &ff_vf_split,
+#if CONFIG_SPP_FILTER
+    &ff_vf_spp,
+#endif
     &ff_vf_ssim,
     &ff_vf_ssim360,
+#if CONFIG_STEREO3D_FILTER
+    &ff_vf_stereo3d,
+#endif
     &ff_vf_streamselect,
+#if CONFIG_SUPER2XSAI_FILTER
+    &ff_vf_super2xsai,
+#endif
     &ff_vf_swaprect,
     &ff_vf_swapuv,
     &ff_vf_tblend,
@@ -361,18 +465,33 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_thumbnail,
     &ff_vf_tile,
     &ff_vf_tiltandshift,
+#if CONFIG_TINTERLACE_FILTER
+    &ff_vf_tinterlace,
+#endif
     &ff_vf_tlut2,
     &ff_vf_tmedian,
     &ff_vf_tmidequalizer,
     &ff_vf_tmix,
     &ff_vf_tonemap,
+#if CONFIG_TONEMAP_VAAPI_FILTER
+    &ff_vf_tonemap_vaapi,
+#endif
     &ff_vf_tpad,
     &ff_vf_transpose,
+#if CONFIG_TRANSPOSE_VAAPI_FILTER
+    &ff_vf_transpose_vaapi,
+#endif
     &ff_vf_trim,
     &ff_vf_unpremultiply,
     &ff_vf_unsharp,
     &ff_vf_untile,
+#if CONFIG_USPP_FILTER
+    &ff_vf_uspp,
+#endif
     &ff_vf_v360,
+#if CONFIG_VAGUEDENOISER_FILTER
+    &ff_vf_vaguedenoiser,
+#endif
     &ff_vf_varblur,
     &ff_vf_vectorscope,
     &ff_vf_vflip,
@@ -394,6 +513,21 @@ static const FFFilter * const filter_list[] = {
     &ff_vf_yadif,
     &ff_vf_yaepblur,
     &ff_vf_zoompan,
+#if CONFIG_HSTACK_VAAPI_FILTER
+    &ff_vf_hstack_vaapi,
+#endif
+#if CONFIG_VSTACK_VAAPI_FILTER
+    &ff_vf_vstack_vaapi,
+#endif
+#if CONFIG_XSTACK_VAAPI_FILTER
+    &ff_vf_xstack_vaapi,
+#endif
+#if CONFIG_PAD_VAAPI_FILTER
+    &ff_vf_pad_vaapi,
+#endif
+#if CONFIG_DRAWBOX_VAAPI_FILTER
+    &ff_vf_drawbox_vaapi,
+#endif
     &ff_vsrc_allrgb,
     &ff_vsrc_allyuv,
     &ff_vsrc_cellauto,
@@ -404,6 +538,9 @@ static const FFFilter * const filter_list[] = {
     &ff_vsrc_haldclutsrc,
     &ff_vsrc_life,
     &ff_vsrc_mandelbrot,
+#if CONFIG_MPTESTSRC_FILTER
+    &ff_vsrc_mptestsrc,
+#endif
     &ff_vsrc_nullsrc,
     &ff_vsrc_pal75bars,
     &ff_vsrc_pal100bars,

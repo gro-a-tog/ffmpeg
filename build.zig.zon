@@ -1,25 +1,17 @@
 .{
     .name = .ffmpeg,
-    // The version remains "unreleased" in the main branch. See the 9.0.x
-    // branch for latest release.
-    .version = "9.0.1-unreleased+8.1.3",
-    .fingerprint = 0x2ffce39e03d03ecd,
-    .minimum_zig_version = "0.18.0-dev.748+cb6f0c25f",
+    // The package's own version, and after the plus the release of FFmpeg
+    // it builds. The package follows Zig master and has no release yet.
+    .version = "10.0.0-unreleased+9.1",
+    // A fork that goes its own way takes a fingerprint of its own. The base,
+    // allyourcodebase/ffmpeg, has 0x2ffce39e03d03ecd.
+    .fingerprint = 0x2ffce39ef034205b,
+    .minimum_zig_version = "0.18.0-dev.1727+dc7c69682",
 
     .dependencies = .{
         .libz = .{
             .url = "https://github.com/allyourcodebase/zlib/archive/4c7c61e452b5086bdf571d06b9efdc77d8124e2a.tar.gz",
             .hash = "zlib-2.0.0+1.3.2-ZZQ7lTERAAAVMpRUpMKNUAri9uNfXQfv1jq9x1XvxQ-N",
-        },
-        .mbedtls = .{
-            .url = "git+https://github.com/allyourcodebase/mbedtls#3aa71a19acc173ae57b6a1114d62f2fdfd22960c",
-            .hash = "mbedtls-3.6.4-E4NUR2wWAAAUSvVbho9aaU31-e4D8glu9l1VfxKezBkV",
-            .lazy = true,
-        },
-        .openssl = .{
-            .url = "git+https://github.com/allyourcodebase/openssl#0ac677650d43eadf669067d050992118b13338d2",
-            .hash = "openssl-3.3.2-TC9C3Ze3ZABaKR5hc8KRnRPhTClKrKQKqTnXTUYkvmSR",
-            .lazy = true,
         },
 
         // This is used to compile some assembly files into object files for x86.
@@ -38,7 +30,7 @@
         "COPYING.LGPLv3",
         "LICENSE.md",
         "README.md",
-        "av.zig",
+        "build",
         "build.zig",
         "build.zig.zon",
         "compat",
@@ -48,7 +40,6 @@
         "libavfilter",
         "libavformat",
         "libavutil",
-        "libpostproc",
         "libswresample",
         "libswscale",
     },

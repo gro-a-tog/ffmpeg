@@ -45,6 +45,7 @@ static const FFCodec * const codec_list[] = {
     &ff_pam_encoder,
     &ff_pbm_encoder,
     &ff_pcx_encoder,
+    &ff_pdv_encoder,
     &ff_pfm_encoder,
     &ff_pgm_encoder,
     &ff_pgmyuv_encoder,
@@ -74,9 +75,6 @@ static const FFCodec * const codec_list[] = {
     &ff_tiff_encoder,
     &ff_utvideo_encoder,
     &ff_v210_encoder,
-    &ff_v308_encoder,
-    &ff_v408_encoder,
-    &ff_v410_encoder,
     &ff_vbn_encoder,
     &ff_vc2_encoder,
     &ff_wbmp_encoder,
@@ -98,6 +96,7 @@ static const FFCodec * const codec_list[] = {
     &ff_aptx_hd_encoder,
     &ff_dca_encoder,
     &ff_dfpwm_encoder,
+    &ff_dsd_msbf_encoder,
     &ff_eac3_encoder,
     &ff_flac_encoder,
     &ff_g723_1_encoder,
@@ -176,17 +175,38 @@ static const FFCodec * const codec_list[] = {
 #if CONFIG_H263_V4L2M2M_ENCODER
     &ff_h263_v4l2m2m_encoder,
 #endif
+#if CONFIG_AV1_VAAPI_ENCODER
+    &ff_av1_vaapi_encoder,
+#endif
 #if CONFIG_H264_V4L2M2M_ENCODER
     &ff_h264_v4l2m2m_encoder,
 #endif
+#if CONFIG_H264_VAAPI_ENCODER
+    &ff_h264_vaapi_encoder,
+#endif
 #if CONFIG_HEVC_V4L2M2M_ENCODER
     &ff_hevc_v4l2m2m_encoder,
+#endif
+#if CONFIG_HEVC_VAAPI_ENCODER
+    &ff_hevc_vaapi_encoder,
+#endif
+#if CONFIG_MJPEG_VAAPI_ENCODER
+    &ff_mjpeg_vaapi_encoder,
+#endif
+#if CONFIG_MPEG2_VAAPI_ENCODER
+    &ff_mpeg2_vaapi_encoder,
 #endif
 #if CONFIG_MPEG4_V4L2M2M_ENCODER
     &ff_mpeg4_v4l2m2m_encoder,
 #endif
 #if CONFIG_VP8_V4L2M2M_ENCODER
     &ff_vp8_v4l2m2m_encoder,
+#endif
+#if CONFIG_VP8_VAAPI_ENCODER
+    &ff_vp8_vaapi_encoder,
+#endif
+#if CONFIG_VP9_VAAPI_ENCODER
+    &ff_vp9_vaapi_encoder,
 #endif
     &ff_vnull_encoder,
     &ff_anull_encoder,
@@ -294,6 +314,7 @@ static const FFCodec * const codec_list[] = {
     &ff_iff_ilbm_decoder,
     &ff_imm4_decoder,
     &ff_imm5_decoder,
+    &ff_imm6_decoder,
     &ff_indeo2_decoder,
     &ff_indeo3_decoder,
     &ff_indeo4_decoder,
@@ -392,6 +413,7 @@ static const FFCodec * const codec_list[] = {
     &ff_rv30_decoder,
     &ff_rv40_decoder,
     &ff_rv60_decoder,
+    &ff_rw2_decoder,
     &ff_s302m_decoder,
     &ff_sanm_decoder,
     &ff_scpr_decoder,
@@ -430,9 +452,6 @@ static const FFCodec * const codec_list[] = {
     &ff_utvideo_decoder,
     &ff_v210_decoder,
     &ff_v210x_decoder,
-    &ff_v308_decoder,
-    &ff_v408_decoder,
-    &ff_v410_decoder,
     &ff_vb_decoder,
     &ff_vbn_decoder,
     &ff_vble_decoder,
@@ -464,6 +483,7 @@ static const FFCodec * const codec_list[] = {
     &ff_vqc_decoder,
     &ff_vvc_decoder,
     &ff_wbmp_decoder,
+    &ff_webp_anim_decoder,
     &ff_webp_decoder,
     &ff_wcmv_decoder,
     &ff_wrapped_avframe_decoder,
@@ -493,6 +513,9 @@ static const FFCodec * const codec_list[] = {
     &ff_ac3_decoder,
     &ff_ac3_fixed_decoder,
     &ff_acelp_kelvin_decoder,
+#if CONFIG_AHX_DECODER
+    &ff_ahx_decoder,
+#endif
     &ff_alac_decoder,
     &ff_als_decoder,
     &ff_amrnb_decoder,
@@ -575,7 +598,6 @@ static const FFCodec * const codec_list[] = {
     &ff_sipr_decoder,
     &ff_siren_decoder,
     &ff_smackaud_decoder,
-    &ff_sonic_decoder,
     &ff_tak_decoder,
     &ff_truehd_decoder,
     &ff_truespeech_decoder,
@@ -596,6 +618,7 @@ static const FFCodec * const codec_list[] = {
     &ff_pcm_alaw_decoder,
     &ff_pcm_bluray_decoder,
     &ff_pcm_dvd_decoder,
+    &ff_pcm_dvda_decoder,
     &ff_pcm_f16le_decoder,
     &ff_pcm_f24le_decoder,
     &ff_pcm_f32be_decoder,
@@ -643,6 +666,9 @@ static const FFCodec * const codec_list[] = {
     &ff_adpcm_agm_decoder,
     &ff_adpcm_aica_decoder,
     &ff_adpcm_argo_decoder,
+#if CONFIG_ADPCM_CIRCUS_DECODER
+    &ff_adpcm_circus_decoder,
+#endif
     &ff_adpcm_ct_decoder,
     &ff_adpcm_dtk_decoder,
     &ff_adpcm_ea_decoder,
@@ -659,16 +685,32 @@ static const FFCodec * const codec_list[] = {
     &ff_adpcm_ima_alp_decoder,
     &ff_adpcm_ima_apc_decoder,
     &ff_adpcm_ima_apm_decoder,
+    &ff_adpcm_ima_citrix_decoder,
     &ff_adpcm_ima_cunning_decoder,
     &ff_adpcm_ima_dat4_decoder,
     &ff_adpcm_ima_dk3_decoder,
     &ff_adpcm_ima_dk4_decoder,
     &ff_adpcm_ima_ea_eacs_decoder,
     &ff_adpcm_ima_ea_sead_decoder,
+#if CONFIG_ADPCM_IMA_ESCAPE_DECODER
+    &ff_adpcm_ima_escape_decoder,
+#endif
+#if CONFIG_ADPCM_IMA_HVQM2_DECODER
+    &ff_adpcm_ima_hvqm2_decoder,
+#endif
+#if CONFIG_ADPCM_IMA_HVQM4_DECODER
+    &ff_adpcm_ima_hvqm4_decoder,
+#endif
     &ff_adpcm_ima_iss_decoder,
+#if CONFIG_ADPCM_IMA_MAGIX_DECODER
+    &ff_adpcm_ima_magix_decoder,
+#endif
     &ff_adpcm_ima_moflex_decoder,
     &ff_adpcm_ima_mtf_decoder,
     &ff_adpcm_ima_oki_decoder,
+#if CONFIG_ADPCM_IMA_PDA_DECODER
+    &ff_adpcm_ima_pda_decoder,
+#endif
     &ff_adpcm_ima_qt_decoder,
     &ff_adpcm_ima_rad_decoder,
     &ff_adpcm_ima_ssi_decoder,
@@ -678,7 +720,14 @@ static const FFCodec * const codec_list[] = {
     &ff_adpcm_ima_xbox_decoder,
     &ff_adpcm_ms_decoder,
     &ff_adpcm_mtaf_decoder,
+#if CONFIG_ADPCM_N64_DECODER
+    &ff_adpcm_n64_decoder,
+#endif
     &ff_adpcm_psx_decoder,
+#if CONFIG_ADPCM_PSXC_DECODER
+    &ff_adpcm_psxc_decoder,
+#endif
+    &ff_adpcm_rhetorex_decoder,
     &ff_adpcm_sanyo_decoder,
     &ff_adpcm_sbpro_2_decoder,
     &ff_adpcm_sbpro_3_decoder,
@@ -713,6 +762,9 @@ static const FFCodec * const codec_list[] = {
     &ff_vplayer_decoder,
     &ff_webvtt_decoder,
     &ff_xsub_decoder,
+#if CONFIG_LIBDAV1D_DECODER
+    &ff_libdav1d_decoder,
+#endif
     &ff_bintext_decoder,
     &ff_xbin_decoder,
     &ff_idf_decoder,
